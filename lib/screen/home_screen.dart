@@ -1,7 +1,7 @@
 import 'package:contact/core/my_color.dart';
 import 'package:contact/model/contact_model.dart';
 import 'package:contact/screen/addcontactscreen.dart';
-import 'package:contact/widgets/contactpreviewcard.dart';
+import 'package:contact/widgets/contact_card.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -56,33 +56,55 @@ class _HomeScreenState extends State<HomeScreen> {
                   childAspectRatio: 0.75,
                 ),
                 itemBuilder: (context, index) {
-                  return Contactpreviewcard(
-                    name: contacts[index].name,
-                    email: contacts[index].email,
-                    phone: contacts[index].phone,
-                    image: contacts[index].image,
+                  return ContactCard(
+                    contact: contacts[index],
+                    onDelete: () {
+                      setState(() {
+                        contacts.removeAt(index);
+                      });
+                    },
                   );
                 },
               ),
             ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: MyColor.goldColor,
-        child: const Icon(Icons.add, color: MyColor.primaryColor),
-        onPressed: () async {
-          final ContactModel? contact =
-              await showModalBottomSheet<ContactModel>(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: MyColor.primaryColor,
-                builder: (_) => const AddContactScreen(),
-              );
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (contacts.isNotEmpty)
+            FloatingActionButton(
+              heroTag: "delete",
+              backgroundColor: Colors.red,
+              onPressed: () {
+                setState(() {
+                  contacts.removeLast();
+                });
+              },
+              child: const Icon(Icons.delete, color: MyColor.wihteColor),
+            ),
 
-          if (contact != null) {
-            setState(() {
-              contacts.add(contact);
-            });
-          }
-        },
+          const SizedBox(height: 16),
+
+          FloatingActionButton(
+            heroTag: "add",
+            backgroundColor: MyColor.goldColor,
+            child: const Icon(Icons.add, color: MyColor.primaryColor),
+            onPressed: () async {
+              final ContactModel? contact =
+                  await showModalBottomSheet<ContactModel>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: MyColor.primaryColor,
+                    builder: (_) => const AddContactScreen(),
+                  );
+
+              if (contact != null) {
+                setState(() {
+                  contacts.add(contact);
+                });
+              }
+            },
+          ),
+        ],
       ),
     );
   }
